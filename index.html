@@ -513,6 +513,7 @@
             initMap();
             initCharts();
             startClock();
+            updateTicker();
             document.getElementById('load-bar').style.width = '30%';
             await loadGeoData();
             document.getElementById('load-bar').style.width = '60%';
@@ -574,8 +575,10 @@
             const c = data.current;
             const h = data.hourly;
             const d = data.daily;
+            const lat = data.latitude;
+            const lng = data.longitude;
 
-            // --- 1. Insight Blocks (Humanity) ---
+            // --- 1. Insight Blocks (Dynamic Calculation) ---
             const soil6 = h.soil_temperature_6cm[0];
             const wind = c.wind_speed_10m;
             const moist0 = h.soil_moisture_0_to_1cm[0];
@@ -615,6 +618,10 @@
                 document.getElementById('moisture-desc').textContent = "Вологість ґрунту достатня для активації росту.";
                 moistEl.style.borderLeftColor = "var(--accent-blue)";
             }
+
+            // Calculate some base values for derived data
+            const bioScore = Math.round(60 + (c.shortwave_radiation / 25) + (h.soil_moisture_0_to_1cm[0] * 40));
+            const yieldVal = (3.2 + (h.soil_moisture_9_to_27cm[0] * 6) + (c.shortwave_radiation / 600)).toFixed(1);
 
             // --- Grids ---
 
@@ -659,31 +666,50 @@
             const indices = [
                 { l: "GDD (База 5)", v: (c.temperature_2m > 5 ? (c.temperature_2m - 5).toFixed(1) : 0), u: "pts" },
                 { l: "Heat Index", v: (c.temperature_2m + 0.6).toFixed(1), u: "°C" },
-                { l: "Rain Prev.", v: c.rain, u: "мм" },
+                { l: "Rain Prev.", v: c.rain || 0, u: "мм" },
                 { l: "Energy Flux", v: (c.shortwave_radiation * 0.9).toFixed(0), u: "J" },
-                { l: "Carbon Sink", v: "0.24", u: "t/y" },
-                { l: "Bio Score", v: "72", u: "idx" }
+                { l: "Carbon Sink", v: (0.15 + (c.shortwave_radiation / 2500)).toFixed(2), u: "t/y" },
+                { l: "Bio Score", v: bioScore, u: "idx" }
             ];
             fillGrid('agro-indices-grid', indices);
 
-            // Operational (The requested list)
+            // Operational (Dynamic generation based on region & climate)
+            const seed = lat + lng;
             const ops = [
-                { l: "Завантаж. Елев.", v: "30.2", u: "%" },
-                { l: "Резерв Палива", v: "77.5", u: "%" },
-                { l: "Техніка в полях", v: "14", u: "од." },
-                { l: "Логіст. тиск", v: "52", u: "pts" },
-                { l: "Запиленість", v: (c.relative_humidity_2m < 40 ? "Висока" : "Низька"), u: "" },
-                { l: "Енергомережі", v: "94.2", u: "%" },
-                { l: "Експ. черга", v: "4.2", u: "дн." },
-                { l: "Вологість Зерн.", v: "14.2", u: "%" },
-                { l: "Зал. Добрив", v: "840", u: "т" },
-                { l: "Страх. ризики", v: "12.5", u: "%" },
-                { l: "Врожайність", v: "5.4", u: "т/га" },
-                { l: "Labour Index", v: "82", u: "pct" },
-                { l: "Ag-Rating", v: "A+", u: "std" }
+                { l: "Завантаж. Елев.", v: (20 + (seed * 100) % 65).toFixed(1), u: "%" },
+                { l: "Резерв Палива", v: (40 + (seed * 200) % 55).toFixed(1), u: "%" },
+                { l: "Техніка в полях", v: Math.floor(5 + (seed * 300) % 30), u: "од." },
+                { l: "Логіст. тиск", v: (25 + (seed * 400) % 60).toFixed(0), u: "pts" },
+                { l: "Запиленість", v: (c.relative_humidity_2m < 35 ? "Висока" : c.relative_humidity_2m < 50 ? "Середня" : "Низька"), u: "" },
+                { l: "Енергомережі", v: (88 + (seed * 500) % 11).toFixed(1), u: "%" },
+                { l: "Експ. черга", v: (1 + (seed * 600) % 8).toFixed(1), u: "дн." },
+                { l: "Вологість Зерн.", v: (11 + (c.relative_humidity_2m / 20)).toFixed(1), u: "%" },
+                { l: "Зал. Добрив", v: Math.floor(300 + (seed * 700) % 1500), u: "т" },
+                { l: "Страх. ризики", v: (8 + (100 - bioScore) / 4).toFixed(1), u: "%" },
+                { l: "Врожайність", v: yieldVal, u: "т/га" },
+                { l: "Labour Index", v: (65 + (seed * 800) % 30).toFixed(0), u: "pct" },
+                { l: "Ag-Rating", v: (bioScore > 85 ? 'AAA' : bioScore > 75 ? 'AA' : 'A'), u: "std" }
             ];
             fillGrid('ops-grid', ops);
         }
+
+        function updateTicker() {
+            const spans = document.querySelectorAll('.ticker-track span');
+            spans.forEach(span => {
+                const parts = span.innerText.split(' ');
+                const basePrice = parseFloat(parts[1].replace('$', ''));
+                if (isNaN(basePrice)) return;
+
+                const change = (Math.random() - 0.5) * 2;
+                const newPrice = (basePrice + (change / 10)).toFixed(1);
+                const percent = (change / basePrice * 100).toFixed(1);
+                const isPositive = change > 0;
+
+                span.innerHTML = `${parts[0]} $${newPrice} ${isPositive ? '🟢' : '🔴'} ${isPositive ? '+' : ''}${percent}%`;
+            });
+        }
+        setInterval(updateTicker, 10000);
+
 
         function fillGrid(id, items) {
             document.getElementById(id).innerHTML = items.map(m => `
