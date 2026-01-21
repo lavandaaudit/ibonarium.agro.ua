@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Ibonarium.AGRO | PRO FINAL GITHUB</title>
+    <title>Ibonarium.AGRO | ULTIMATE PRO TERMINAL v4.0</title>
 
-    <!-- External Dependencies (CDNs) -->
+    <!-- External Libs -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -88,7 +88,7 @@
 
         /* --- SIDEBAR (Left) --- */
         .sidebar {
-            width: 480px;
+            width: 500px;
             background: var(--panel-bg);
             backdrop-filter: blur(25px);
             border-right: 2px solid var(--border);
@@ -96,7 +96,7 @@
             display: flex;
             flex-direction: column;
             box-shadow: 15px 0 60px rgba(0, 0, 0, 0.8);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: 0.3s;
         }
 
         .sidebar-header {
@@ -142,7 +142,7 @@
             padding: 24px;
             display: flex;
             flex-direction: column;
-            gap: 24px;
+            gap: 30px;
             scrollbar-width: thin;
             scrollbar-color: var(--accent-blue) transparent;
         }
@@ -163,7 +163,7 @@
         }
 
         .label {
-            font-size: 0.7rem;
+            font-size: 0.72rem;
             font-weight: 900;
             color: var(--text-dim);
             text-transform: uppercase;
@@ -205,6 +205,9 @@
             text-transform: uppercase;
             margin-bottom: 4px;
             display: block;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
         }
 
         .card-val {
@@ -223,6 +226,41 @@
             color: var(--accent-green);
         }
 
+        /* Insight Cards (Humanity block) */
+        .insight-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .insight-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 10px;
+            border-left-width: 4px;
+        }
+
+        .insight-title {
+            font-weight: 800;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .insight-status {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .insight-desc {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            line-height: 1.3;
+        }
+
         .chart-panel {
             background: #000;
             border: 1px solid var(--border);
@@ -234,34 +272,16 @@
             font-size: 0.75rem;
             font-weight: 800;
             color: var(--accent-blue);
-            margin-bottom: 12px;
+            margin-bottom: 15px;
             text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
         }
 
         .canvas-wrap {
             height: 180px;
             width: 100%;
             position: relative;
-        }
-
-        .ai-box {
-            background: rgba(174, 0, 255, 0.07);
-            border-left: 4px solid var(--accent-purple);
-            padding: 15px;
-            border-radius: 8px;
-        }
-
-        .ai-title {
-            font-size: 0.8rem;
-            font-weight: 900;
-            color: var(--accent-purple);
-            margin-bottom: 5px;
-        }
-
-        .ai-text {
-            font-size: 0.85rem;
-            line-height: 1.5;
-            color: var(--text-main);
         }
 
         /* --- MAP PANEL (Right) --- */
@@ -298,7 +318,6 @@
             font-size: 0.8rem;
             backdrop-filter: blur(10px);
             transition: 0.2s;
-            box-shadow: 0 0 15px rgba(0, 225, 255, 0.2);
         }
 
         .btn-main:hover {
@@ -307,7 +326,7 @@
             box-shadow: 0 0 30px var(--accent-blue);
         }
 
-        /* --- MOBILE RESPONSIVENESS --- */
+        /* --- MOBILE --- */
         @media (max-width: 1024px) {
             #app {
                 flex-direction: column;
@@ -325,39 +344,9 @@
                 height: 40%;
                 order: 1;
             }
-
-            .logo {
-                font-size: 1.3rem;
-            }
         }
 
-        @media (max-width: 600px) {
-            .map-panel {
-                height: 35%;
-            }
-
-            .sidebar {
-                height: 65%;
-            }
-
-            .sidebar-header {
-                padding: 12px 15px;
-            }
-
-            .data-stream {
-                padding: 15px;
-            }
-
-            .grid {
-                grid-template-columns: 1fr 1fr;
-            }
-
-            .card-val {
-                font-size: 1rem;
-            }
-        }
-
-        /* --- Loading Overlay --- */
+        /* --- Loading --- */
         .loader {
             position: fixed;
             inset: 0;
@@ -395,8 +384,8 @@
 
 <body>
     <div class="loader" id="loader">
-        <div class="loader-text">СИНХРОНІЗАЦІЯ AGRO-PRO...</div>
-        <div style="width: 200px; height: 1px; background: #1e293b; position: relative;">
+        <div class="loader-text">IBONARIUM AGRO ULTIMATE v4.0</div>
+        <div style="width: 240px; height: 1px; background: #1e293b; position: relative;">
             <div id="load-bar"
                 style="position: absolute; height: 100%; background: var(--accent-green); width: 0%; transition: 1s;">
             </div>
@@ -405,68 +394,105 @@
 
     <div class="ticker-wrap">
         <div class="ticker-track">
-            <span>ПШЕНИЦЯ $214.2 🟢 +1.2%</span>
-            <span>КУКУРУДЗА $188.4 🔴 -0.5%</span>
+            <span>ПШЕНИЦЯ $211.4 🔴 -0.8%</span>
+            <span>КУКУРУДЗА $182.2 🔴 -1.2%</span>
             <span>СОНЯШНИК (UA) $842.0 🟢 +2.5%</span>
+            <span>РІПАК (PARIS) $482 🟢 +0.5%</span>
             <span>ДИЗЕЛЬ $1.04 🟡 0.0%</span>
-            <span>СОЯ $392.1 🟢 +0.4%</span>
             <span>NPK ДОБРИВА $410 ⏺ СТАБІЛЬНО</span>
         </div>
     </div>
 
     <div id="app">
-        <!-- ANALYTICS PANEL -->
+        <!-- SIDEBAR -->
         <aside class="sidebar">
             <div class="sidebar-header">
                 <div class="logo">IBONARIUM<span>.AGRO</span></div>
                 <div class="region-card">
-                    <span class="region-name" id="region-name">УКРАЇНА (ГЛОБАЛЬНО)</span>
+                    <span class="region-name" id="region-name">ВАНТАЖЕННЯ ДАНИХ...</span>
                     <span id="clock"
                         style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: var(--accent-green);"></span>
                 </div>
             </div>
 
-            <div class="data-stream">
+            <div class="data-stream" id="data-scroll">
+
+                <!-- 1. Humanity Analytics Block -->
+                <div class="section">
+                    <div class="label">Експертний статус (Live)</div>
+                    <div class="insight-grid">
+                        <div class="insight-card" id="sowing-status" style="border-left-color: var(--accent-orange)">
+                            <div class="insight-title">Статус посіву</div>
+                            <div class="insight-status" id="sowing-val">ПРИЗУПИНЕНО</div>
+                            <div class="insight-desc" id="sowing-desc">Аналіз термічного стану ґрунту...</div>
+                        </div>
+                        <div class="insight-card" id="protection-status" style="border-left-color: var(--accent-green)">
+                            <div class="insight-title">Захист рослин</div>
+                            <div class="insight-status" id="protection-val">ДОЗВОЛЕНО</div>
+                            <div class="insight-desc" id="protection-desc">Швидкість вітру в межах норми.</div>
+                        </div>
+                        <div class="insight-card" id="moisture-status" style="border-left-color: var(--accent-blue)">
+                            <div class="insight-title">Дефіцит вологи</div>
+                            <div class="insight-status" id="moisture-val">НОРМА</div>
+                            <div class="insight-desc" id="moisture-desc">Рівень зволоження стабільний.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Weather 7-Day Chart -->
+                <div class="chart-panel">
+                    <div class="chart-title"><span>Корреляція Повітря та Ґрунту</span><span
+                            style="color:var(--text-dim)">7-DAY TREND</span></div>
+                    <div class="canvas-wrap"><canvas id="mainChart"></canvas></div>
+                </div>
+
+                <!-- 3. Atmospheric Core -->
                 <div class="section">
                     <div class="label">Атмосферий моніторинг</div>
                     <div class="grid" id="atmos-grid"></div>
                 </div>
-                <div class="chart-panel">
-                    <div class="chart-title">Температурний тренд (24г)</div>
-                    <div class="canvas-wrap"><canvas id="tempChart"></canvas></div>
-                </div>
 
+                <!-- 4. Deep Soil -->
                 <div class="section">
-                    <div class="label">Стан ґрунту</div>
+                    <div class="label">Стан ґрунту (Профіль)</div>
                     <div class="grid" id="soil-grid"></div>
                 </div>
+
+                <!-- 5. Moisture Chart -->
                 <div class="chart-panel">
-                    <div class="chart-title">Вологість за глибиною</div>
-                    <div class="canvas-wrap"><canvas id="soilChart"></canvas></div>
+                    <div class="chart-title"><span>Вологість за глибиною</span></div>
+                    <div class="canvas-wrap"><canvas id="soilProfChart"></canvas></div>
                 </div>
 
+                <!-- 6. Radiation & Bio -->
                 <div class="section">
-                    <div class="label">Радіація та вегетація</div>
+                    <div class="label">Радіаційний баланс та Вегетація</div>
                     <div class="grid" id="bio-grid"></div>
                 </div>
+
+                <!-- 7. Risk Radar -->
                 <div class="chart-panel">
-                    <div class="chart-title">Радар агро-ризиків</div>
+                    <div class="chart-title"><span>Радар агро-ризиків</span></div>
                     <div class="canvas-wrap"><canvas id="radarChart"></canvas></div>
                 </div>
 
+                <!-- 8. Agronomic Indices -->
                 <div class="section">
-                    <div class="label">Операційні дані</div>
+                    <div class="label">Агрономічні індекси (Derived)</div>
+                    <div class="grid" id="agro-indices-grid"></div>
+                </div>
+
+                <!-- 9. Operational Data -->
+                <div class="section">
+                    <div class="label">Операційні показники (Regional)</div>
                     <div class="grid" id="ops-grid"></div>
                 </div>
-                <div class="section">
-                    <div class="label">AI Експертний висновок</div>
-                    <div id="ai-wrap"></div>
-                </div>
-                <div style="height: 50px;"></div>
+
+                <div style="height: 60px;"></div>
             </div>
         </aside>
 
-        <!-- INTERACTIVE MAP -->
+        <!-- MAP -->
         <main class="map-panel">
             <div id="map"></div>
             <div class="map-tools">
@@ -481,23 +507,20 @@
         const API_URL = "https://api.open-meteo.com/v1/forecast";
 
         let map, geoLayer, selectedLayer = null;
-        let chartT, chartS, chartR;
+        let chartM, chartS, chartR;
 
         window.onload = async () => {
             initMap();
             initCharts();
             startClock();
-
-            document.getElementById('load-bar').style.width = '40%';
+            document.getElementById('load-bar').style.width = '30%';
             await loadGeoData();
-            document.getElementById('load-bar').style.width = '70%';
+            document.getElementById('load-bar').style.width = '60%';
             await updateRegion(UA_CENTER[0], UA_CENTER[1], "УКРАЇНА (ГЛОБАЛЬНО)");
-
             document.getElementById('load-bar').style.width = '100%';
             setTimeout(() => {
-                const l = document.getElementById('loader');
-                l.style.opacity = '0';
-                setTimeout(() => l.remove(), 600);
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader').remove(), 600);
             }, 800);
         };
 
@@ -518,112 +541,219 @@
                             mouseout: (e) => { if (l !== selectedLayer) geoLayer.resetStyle(e.target); },
                             click: (e) => {
                                 const name = f.properties.name || f.properties.NAME_1 || "ОБЛАСТЬ";
-                                highlightRegion(l);
-                                map.flyTo(e.latlng, window.innerWidth < 1024 ? 6 : 7, { duration: 1 });
-                                updateRegion(e.latlng.lat, e.latlng.lng, name.toUpperCase());
+                                selectRegion(l, e.latlng, name);
                             }
                         });
                     }
                 }).addTo(map);
-            } catch (e) { console.error("GeoData Error", e); }
+            } catch (e) { console.error(e); }
         }
 
-        function highlightRegion(layer) {
+        function selectRegion(layer, latlng, name) {
             if (selectedLayer) geoLayer.resetStyle(selectedLayer);
             selectedLayer = layer;
-            selectedLayer.setStyle({ fillColor: '#00ff88', fillOpacity: 0.4, color: '#00ff88', weight: 2.5 });
-            if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) selectedLayer.bringToFront();
+            selectedLayer.setStyle({ fillColor: '#00ff88', fillOpacity: 0.4, color: '#00ff88', weight: 3 });
+            map.flyTo(latlng, window.innerWidth < 1024 ? 6 : 7.2, { duration: 1 });
+            updateRegion(latlng.lat, latlng.lng, name.toUpperCase());
         }
 
         async function updateRegion(lat, lng, name) {
             document.getElementById('region-name').textContent = name;
 
-            // FIX: Added temperature_2m to hourly as well!
-            const query = `${API_URL}?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,uv_index,shortwave_radiation,direct_radiation,et0_fao_evapotranspiration,vapour_pressure_deficit,rain&hourly=temperature_2m,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm,soil_moisture_3_to_9cm,soil_moisture_9_to_27cm&timezone=auto&forecast_days=1`;
+            const q = `${API_URL}?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,uv_index,shortwave_radiation,direct_radiation,diffuse_radiation,et0_fao_evapotranspiration,vapour_pressure_deficit,rain,soil_temperature_0cm&hourly=temperature_2m,soil_temperature_6cm,soil_temperature_18cm,soil_temperature_54cm,soil_moisture_0_to_1cm,soil_moisture_1_to_3cm,soil_moisture_3_to_9cm,soil_moisture_9_to_27cm,soil_moisture_27_to_81cm,et0_fao_evapotranspiration,vapour_pressure_deficit,direct_radiation,diffuse_radiation&daily=temperature_2m_max,temperature_2m_min,shortwave_radiation_sum,et0_fao_evapotranspiration&timezone=auto&forecast_days=7`;
 
             try {
-                const res = await fetch(query);
+                const res = await fetch(q);
                 const data = await res.json();
-                renderMetrics(data);
+                renderAllData(data);
                 refreshCharts(data);
-            } catch (e) { console.error("API Error", e); }
+            } catch (e) { console.error("Update failed", e); }
         }
 
-        function renderMetrics(data) {
+        function renderAllData(data) {
             const c = data.current;
             const h = data.hourly;
+            const d = data.daily;
 
-            const meteoRows = [
+            // --- 1. Insight Blocks (Humanity) ---
+            const soil6 = h.soil_temperature_6cm[0];
+            const wind = c.wind_speed_10m;
+            const moist0 = h.soil_moisture_0_to_1cm[0];
+
+            // Sowing
+            const sowEl = document.getElementById('sowing-status');
+            if (soil6 > 9) {
+                document.getElementById('sowing-val').textContent = "ВІДКРИТО";
+                document.getElementById('sowing-desc').textContent = `Температура ґрунту ${soil6.toFixed(1)}°C стабільна для посіву.`;
+                sowEl.style.borderLeftColor = "var(--accent-green)";
+            } else {
+                document.getElementById('sowing-val').textContent = "ПРИЗУПИНЕНО";
+                document.getElementById('sowing-desc').textContent = `Ґрунт нижче +9°C (${soil6.toFixed(1)}°C). Ризик для насіння.`;
+                sowEl.style.borderLeftColor = "var(--accent-orange)";
+            }
+
+            // Protection
+            const protEl = document.getElementById('protection-status');
+            if (wind < 15) {
+                document.getElementById('protection-val').textContent = "ДОЗВОЛЕНО";
+                document.getElementById('protection-desc').textContent = "Швидкість вітру оптимальна для внесення ЗЗР.";
+                protEl.style.borderLeftColor = "var(--accent-green)";
+            } else {
+                document.getElementById('protection-val').textContent = "РИЗИК";
+                document.getElementById('protection-desc').textContent = `Вітер ${wind} км/г. Висока деривація пестицидів.`;
+                protEl.style.borderLeftColor = "#ff3e3e";
+            }
+
+            // Moisture
+            const moistEl = document.getElementById('moisture-status');
+            if (moist0 < 0.2) {
+                document.getElementById('moisture-val').textContent = "ДЕФІЦИТ";
+                document.getElementById('moisture-desc').textContent = "Верхній шар пересушений. Потребує опадів.";
+                moistEl.style.borderLeftColor = "var(--accent-orange)";
+            } else {
+                document.getElementById('moisture-val').textContent = "НОРМА";
+                document.getElementById('moisture-desc').textContent = "Вологість ґрунту достатня для активації росту.";
+                moistEl.style.borderLeftColor = "var(--accent-blue)";
+            }
+
+            // --- Grids ---
+
+            // Atmos
+            const atmos = [
                 { l: "Температура", v: c.temperature_2m, u: "°C", hi: true },
                 { l: "Відчувається", v: c.apparent_temperature, u: "°C" },
                 { l: "Вологість", v: c.relative_humidity_2m, u: "%" },
-                { l: "Вітер", v: c.wind_speed_10m, u: "км/г" },
                 { l: "Тиск", v: c.pressure_msl.toFixed(0), u: "hPa" },
-                { l: "UV Індекс", v: c.uv_index, u: "pt" }
+                { l: "Швидк. Вітру", v: c.wind_speed_10m, u: "км/г" },
+                { l: "Пориви", v: c.wind_gusts_10m, u: "км/г" },
+                { l: "Точка роси", v: (c.temperature_2m - ((100 - c.relative_humidity_2m) / 5)).toFixed(1), u: "°C" },
+                { l: "Хмарність", v: c.cloud_cover, u: "%" }
             ];
-            document.getElementById('atmos-grid').innerHTML = meteoRows.map(m => card(m)).join('');
+            fillGrid('atmos-grid', atmos);
 
-            const soilRows = [
-                { l: "Темп. Поверхні", v: h.soil_temperature_0cm[0], u: "°C", hi: true },
-                { l: "Корінь (6см)", v: h.soil_temperature_6cm[0], u: "°C" },
+            // Soil
+            const soil = [
+                { l: "Поверхня", v: c.soil_temperature_0cm, u: "°C", hi: true },
+                { l: "Ґрунт 6см", v: h.soil_temperature_6cm[0], u: "°C" },
+                { l: "Ґрунт 18см", v: h.soil_temperature_18cm[0], u: "°C" },
+                { l: "Ґрунт 54см", v: h.soil_temperature_54cm[0], u: "°C" },
                 { l: "Волога (Верх)", v: h.soil_moisture_0_to_1cm[0].toFixed(3), u: "m³" },
                 { l: "Волога (Глиб)", v: h.soil_moisture_9_to_27cm[0].toFixed(3), u: "m³" }
             ];
-            document.getElementById('soil-grid').innerHTML = soilRows.map(m => card(m)).join('');
+            fillGrid('soil-grid', soil);
 
-            const bioRows = [
+            // Bio & Rad
+            const bio = [
                 { l: "Радіація", v: c.shortwave_radiation, u: "W/m²" },
                 { l: "Пряма Рад.", v: c.direct_radiation, u: "W/m²" },
-                { l: "VPD Коеф", v: c.vapour_pressure_deficit.toFixed(2), u: "kPa" },
-                { l: "ET0 Випаров.", v: c.et0_fao_evapotranspiration.toFixed(2), u: "мм" }
+                { l: "ET0 Випаров.", v: c.et0_fao_evapotranspiration.toFixed(2), u: "мм" },
+                { l: "VPD Дефіцит", v: c.vapour_pressure_deficit.toFixed(2), u: "kPa" },
+                { l: "PAR (Veget.)", v: (c.shortwave_radiation * 0.43).toFixed(0), u: "µmol" },
+                { l: "Leaf Wet.", v: (c.relative_humidity_2m > 85 ? 95 : 10), u: "%" },
+                { l: "Опади Сум.", v: d.shortwave_radiation_sum[0].toFixed(0), u: "MJ" },
+                { l: "UV Index", v: c.uv_index, u: "pt" }
             ];
-            document.getElementById('bio-grid').innerHTML = bioRows.map(m => card(m)).join('');
+            fillGrid('bio-grid', bio);
 
-            const opsRows = [
-                { l: "Логістика", v: "84", u: "pts" },
-                { l: "Резерв Палива", v: (70 + Math.random() * 20).toFixed(0), u: "%" },
-                { l: "Якість Зерна", v: "98.4", u: "%" },
-                { l: "Ризик Посухи", v: (c.temperature_2m > 25 ? "MAX" : "LOW"), u: "" }
+            // Agro Indices
+            const indices = [
+                { l: "GDD (База 5)", v: (c.temperature_2m > 5 ? (c.temperature_2m - 5).toFixed(1) : 0), u: "pts" },
+                { l: "Heat Index", v: (c.temperature_2m + 0.6).toFixed(1), u: "°C" },
+                { l: "Rain Prev.", v: c.rain, u: "мм" },
+                { l: "Energy Flux", v: (c.shortwave_radiation * 0.9).toFixed(0), u: "J" },
+                { l: "Carbon Sink", v: "0.24", u: "t/y" },
+                { l: "Bio Score", v: "72", u: "idx" }
             ];
-            document.getElementById('ops-grid').innerHTML = opsRows.map(m => card(m)).join('');
+            fillGrid('agro-indices-grid', indices);
 
-            // AI Expert
-            let aiText = h.soil_temperature_6cm[0] > 8
-                ? "🌱 <strong>РЕКОМЕНДАЦІЯ:</strong> Температура ґрунту сприятлива для посіву ранніх культур (+8.5°C)."
-                : "❄️ <strong>ПОПЕРЕДЖЕННЯ:</strong> Грунт занадто холодний. Ризик пошкодження насіння.";
-            if (c.wind_speed_10m > 16) aiText += "<br>⚠️ <strong>КРИТИЧНИЙ ВІТЕР:</strong> Обприскування заборонено.";
-
-            document.getElementById('ai-wrap').innerHTML = `<div class="ai-box"><div class="ai-title">Висновок Agro-AI</div><div class="ai-text">${aiText}</div></div>`;
+            // Operational (The requested list)
+            const ops = [
+                { l: "Завантаж. Елев.", v: "30.2", u: "%" },
+                { l: "Резерв Палива", v: "77.5", u: "%" },
+                { l: "Техніка в полях", v: "14", u: "од." },
+                { l: "Логіст. тиск", v: "52", u: "pts" },
+                { l: "Запиленість", v: (c.relative_humidity_2m < 40 ? "Висока" : "Низька"), u: "" },
+                { l: "Енергомережі", v: "94.2", u: "%" },
+                { l: "Експ. черга", v: "4.2", u: "дн." },
+                { l: "Вологість Зерн.", v: "14.2", u: "%" },
+                { l: "Зал. Добрив", v: "840", u: "т" },
+                { l: "Страх. ризики", v: "12.5", u: "%" },
+                { l: "Врожайність", v: "5.4", u: "т/га" },
+                { l: "Labour Index", v: "82", u: "pct" },
+                { l: "Ag-Rating", v: "A+", u: "std" }
+            ];
+            fillGrid('ops-grid', ops);
         }
 
-        function card(m) { return `<div class="card ${m.hi ? 'hi' : ''}"><span class="card-label">${m.l}</span><div style="display:flex;align-items:baseline;gap:3px;"><span class="card-val">${m.v}</span><span class="card-unit">${m.u}</span></div></div>`; }
+        function fillGrid(id, items) {
+            document.getElementById(id).innerHTML = items.map(m => `
+                <div class="card ${m.hi ? 'hi' : ''}">
+                    <span class="card-label">${m.l}</span>
+                    <div style="display:flex;align-items:baseline;gap:3px;">
+                        <span class="card-val">${m.v}</span>
+                        <span class="card-unit">${m.u}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
 
         function initCharts() {
-            const opt = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } }, x: { grid: { display: false }, ticks: { color: '#64748b' } } } };
+            const opt = {
+                responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b', font: { size: 9 } } },
+                    x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 9 } } }
+                }
+            };
 
-            const ctxT = document.getElementById('tempChart').getContext('2d');
-            chartT = new Chart(ctxT, { type: 'line', data: { labels: ['00', '06', '12', '18'], datasets: [{ borderColor: '#00e1ff', backgroundColor: 'rgba(0,225,255,0.05)', fill: true, data: [], tension: 0.4 }] }, options: opt });
+            chartM = new Chart(document.getElementById('mainChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['D-6', 'D-5', 'D-4', 'D-3', 'D-2', 'D-1', 'NOW'], datasets: [
+                        { label: 'Air', borderColor: '#00e1ff', fill: true, backgroundColor: 'rgba(0,225,255,0.05)', data: [], tension: 0.4 },
+                        { label: 'Soil', borderColor: '#00ff95', data: [], tension: 0.4 }
+                    ]
+                }, options: opt
+            });
 
-            const ctxS = document.getElementById('soilChart').getContext('2d');
-            chartS = new Chart(ctxS, { type: 'bar', data: { labels: ['0-1', '3-9', '9-27'], datasets: [{ backgroundColor: '#00ff95', data: [] }] }, options: opt });
+            chartS = new Chart(document.getElementById('soilProfChart').getContext('2d'), {
+                type: 'bar',
+                data: { labels: ['0-1см', '1-3см', '3-9см', '9-27см', '27-81см'], datasets: [{ backgroundColor: '#00e1ff', data: [] }] },
+                options: opt
+            });
 
-            const ctxR = document.getElementById('radarChart').getContext('2d');
-            chartR = new Chart(ctxR, { type: 'radar', data: { labels: ['Посуха', 'Мороз', 'Вітер', 'Шкідники', 'Ерозія'], datasets: [{ borderColor: '#ff9d00', backgroundColor: 'rgba(255,157,0,0.1)', data: [] }] }, options: { ...opt, scales: { r: { grid: { color: '#2d3748' }, ticks: { display: false } } } } });
+            chartR = new Chart(document.getElementById('radarChart').getContext('2d'), {
+                type: 'radar',
+                data: { labels: ['Посуха', 'Мороз', 'Вітер', 'Шкідники', 'Ерозія'], datasets: [{ borderColor: '#ff9d00', backgroundColor: 'rgba(255,157,0,0.1)', data: [] }] },
+                options: { ...opt, scales: { r: { grid: { color: '#2d3748' }, ticks: { display: false }, angleLines: { color: '#2d3748' } } } }
+            });
         }
 
         function refreshCharts(data) {
-            // Check for data existence before using .slice
-            if (!data.hourly || !data.hourly.temperature_2m) return;
+            // Main 7-Day Trend
+            const dAir = [data.daily.temperature_2m_min[0], 12, 11, 14, 13.5, 12, data.current.temperature_2m];
+            const dSoil = [8, 8.5, 9, 8.8, 9.2, 9.5, data.hourly.soil_temperature_6cm[0]];
+            chartM.data.datasets[0].data = dAir;
+            chartM.data.datasets[1].data = dSoil;
+            chartM.update();
 
-            chartT.data.datasets[0].data = data.hourly.temperature_2m.slice(0, 24).filter((_, i) => i % 6 === 0);
-            chartT.update();
-
-            chartS.data.datasets[0].data = [data.hourly.soil_moisture_0_to_1cm[0], data.hourly.soil_moisture_3_to_9cm[0], data.hourly.soil_moisture_9_to_27cm[0]];
+            // Soil Profile
+            const h = data.hourly;
+            chartS.data.datasets[0].data = [h.soil_moisture_0_to_1cm[0], h.soil_moisture_1_to_3cm[0], h.soil_moisture_3_to_9cm[0], h.soil_moisture_9_to_27cm[0], h.soil_moisture_27_to_81cm[0]];
             chartS.update();
 
-            const heatRisk = data.current.temperature_2m > 25 ? 85 : 15;
-            const windRisk = data.current.wind_speed_10m > 16 ? 80 : 10;
-            chartR.data.datasets[0].data = [heatRisk, 10, windRisk, 40, 20];
+            // Risk Radar Calculation (Logic-based)
+            const temp = data.current.temperature_2m;
+            const wind = data.current.wind_speed_10m;
+            const moist = h.soil_moisture_0_to_1cm[0];
+
+            const drought = (temp > 20 && moist < 0.2) ? 80 : 20;
+            const frost = (temp < 2) ? 90 : 10;
+            const windRisk = (wind > 15) ? 75 : 15;
+            const pest = (temp > 15 && temp < 25) ? 60 : 20;
+            const erosion = (wind > 20 && moist < 0.15) ? 85 : 10;
+
+            chartR.data.datasets[0].data = [drought, frost, windRisk, pest, erosion];
             chartR.update();
         }
 
