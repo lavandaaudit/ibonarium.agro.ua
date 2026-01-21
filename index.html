@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ibonarium.AGRO | PRO FINAL GITHUB</title>
+
+    <!-- External Dependencies (CDNs) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800;900&family=Roboto+Mono:wght@500;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #010204;
+            --panel-bg: rgba(13, 17, 23, 0.96);
+            --accent-green: #00ff95;
+            --accent-blue: #00e1ff;
+            --accent-purple: #ae00ff;
+            --accent-orange: #ff9d00;
+            --text-main: #f1f5f9;
+            --text-dim: #64748b;
+            --border: rgba(45, 55, 72, 0.6);
+            --font-heading: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'Roboto Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Header Ticker --- */
+        .ticker-wrap {
+            height: 32px;
+            background: #000;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            z-index: 2000;
+        }
+
+        .ticker-track {
+            display: flex;
+            gap: 60px;
+            animation: scrollTranslate 45s linear infinite;
+            white-space: nowrap;
+            padding-left: 20px;
+        }
+
+        @keyframes scrollTranslate {
+            from {
+                transform: translateX(30%);
+            }
+
+            to {
+                transform: translateX(-150%);
+            }
+        }
+
+        #app {
+            flex: 1;
+            display: flex;
+            position: relative;
+            overflow: hidden;
+            flex-direction: row;
+        }
+
+        /* --- SIDEBAR (Left) --- */
+        .sidebar {
+            width: 480px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(25px);
+            border-right: 2px solid var(--border);
+            z-index: 1500;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 15px 0 60px rgba(0, 0, 0, 0.8);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 2px solid var(--border);
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--accent-green);
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: white;
+            opacity: 0.6;
+        }
+
+        .region-card {
+            margin-top: 15px;
+            padding: 12px 18px;
+            background: linear-gradient(90deg, rgba(0, 225, 255, 0.1), transparent);
+            border: 1px solid var(--accent-blue);
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .region-name {
+            font-weight: 800;
+            color: var(--accent-blue);
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .data-stream {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-blue) transparent;
+        }
+
+        .data-stream::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .data-stream::-webkit-scrollbar-thumb {
+            background: var(--accent-blue);
+            border-radius: 10px;
+        }
+
+        .section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .label {
+            font-size: 0.7rem;
+            font-weight: 900;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--accent-green);
+            background: rgba(0, 255, 149, 0.04);
+        }
+
+        .card-label {
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .card-val {
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .card-unit {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+        }
+
+        .card.hi .card-val {
+            color: var(--accent-green);
+        }
+
+        .chart-panel {
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .chart-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .canvas-wrap {
+            height: 180px;
+            width: 100%;
+            position: relative;
+        }
+
+        .ai-box {
+            background: rgba(174, 0, 255, 0.07);
+            border-left: 4px solid var(--accent-purple);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .ai-title {
+            font-size: 0.8rem;
+            font-weight: 900;
+            color: var(--accent-purple);
+            margin-bottom: 5px;
+        }
+
+        .ai-text {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        /* --- MAP PANEL (Right) --- */
+        .map-panel {
+            flex: 1;
+            position: relative;
+            background: #000;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .map-tools {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-main {
+            background: var(--panel-bg);
+            border: 2px solid var(--accent-blue);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 900;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            backdrop-filter: blur(10px);
+            transition: 0.2s;
+            box-shadow: 0 0 15px rgba(0, 225, 255, 0.2);
+        }
+
+        .btn-main:hover {
+            background: var(--accent-blue);
+            color: #000;
+            box-shadow: 0 0 30px var(--accent-blue);
+        }
+
+        /* --- MOBILE RESPONSIVENESS --- */
+        @media (max-width: 1024px) {
+            #app {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: 60%;
+                border-right: none;
+                border-top: 2px solid var(--border);
+                order: 2;
+            }
+
+            .map-panel {
+                height: 40%;
+                order: 1;
+            }
+
+            .logo {
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .map-panel {
+                height: 35%;
+            }
+
+            .sidebar {
+                height: 65%;
+            }
+
+            .sidebar-header {
+                padding: 12px 15px;
+            }
+
+            .data-stream {
+                padding: 15px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .card-val {
+                font-size: 1rem;
+            }
+        }
+
+        /* --- Loading Overlay --- */
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            transition: 0.6s;
+        }
+
+        .loader-text {
+            font-family: var(--font-heading);
+            font-weight: 900;
+            color: var(--accent-green);
+            letter-spacing: 5px;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loader" id="loader">
+        <div class="loader-text">СИНХРОНІЗАЦІЯ AGRO-PRO...</div>
+        <div style="width: 200px; height: 1px; background: #1e293b; position: relative;">
+            <div id="load-bar"
+                style="position: absolute; height: 100%; background: var(--accent-green); width: 0%; transition: 1s;">
+            </div>
+        </div>
+    </div>
+
+    <div class="ticker-wrap">
+        <div class="ticker-track">
+            <span>ПШЕНИЦЯ $214.2 🟢 +1.2%</span>
+            <span>КУКУРУДЗА $188.4 🔴 -0.5%</span>
+            <span>СОНЯШНИК (UA) $842.0 🟢 +2.5%</span>
+            <span>ДИЗЕЛЬ $1.04 🟡 0.0%</span>
+            <span>СОЯ $392.1 🟢 +0.4%</span>
+            <span>NPK ДОБРИВА $410 ⏺ СТАБІЛЬНО</span>
+        </div>
+    </div>
+
+    <div id="app">
+        <!-- ANALYTICS PANEL -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">IBONARIUM<span>.AGRO</span></div>
+                <div class="region-card">
+                    <span class="region-name" id="region-name">УКРАЇНА (ГЛОБАЛЬНО)</span>
+                    <span id="clock"
+                        style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: var(--accent-green);"></span>
+                </div>
+            </div>
+
+            <div class="data-stream">
+                <div class="section">
+                    <div class="label">Атмосферий моніторинг</div>
+                    <div class="grid" id="atmos-grid"></div>
+                </div>
+                <div class="chart-panel">
+                    <div class="chart-title">Температурний тренд (24г)</div>
+                    <div class="canvas-wrap"><canvas id="tempChart"></canvas></div>
+                </div>
+
+                <div class="section">
+                    <div class="label">Стан ґрунту</div>
+                    <div class="grid" id="soil-grid"></div>
+                </div>
+                <div class="chart-panel">
+                    <div class="chart-title">Вологість за глибиною</div>
+                    <div class="canvas-wrap"><canvas id="soilChart"></canvas></div>
+                </div>
+
+                <div class="section">
+                    <div class="label">Радіація та вегетація</div>
+                    <div class="grid" id="bio-grid"></div>
+                </div>
+                <div class="chart-panel">
+                    <div class="chart-title">Радар агро-ризиків</div>
+                    <div class="canvas-wrap"><canvas id="radarChart"></canvas></div>
+                </div>
+
+                <div class="section">
+                    <div class="label">Операційні дані</div>
+                    <div class="grid" id="ops-grid"></div>
+                </div>
+                <div class="section">
+                    <div class="label">AI Експертний висновок</div>
+                    <div id="ai-wrap"></div>
+                </div>
+                <div style="height: 50px;"></div>
+            </div>
+        </aside>
+
+        <!-- INTERACTIVE MAP -->
+        <main class="map-panel">
+            <div id="map"></div>
+            <div class="map-tools">
+                <button class="btn-main" onclick="resetToUkraine()">Вся Україна</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const UA_CENTER = [48.3794, 31.1656];
+        const GEO_URL = 'https://raw.githubusercontent.com/EugeneBorshch/ukraine_geojson/master/UA_FULL_Ukraine.geojson';
+        const API_URL = "https://api.open-meteo.com/v1/forecast";
+
+        let map, geoLayer, selectedLayer = null;
+        let chartT, chartS, chartR;
+
+        window.onload = async () => {
+            initMap();
+            initCharts();
+            startClock();
+
+            document.getElementById('load-bar').style.width = '40%';
+            await loadGeoData();
+            document.getElementById('load-bar').style.width = '70%';
+            await updateRegion(UA_CENTER[0], UA_CENTER[1], "УКРАЇНА (ГЛОБАЛЬНО)");
+
+            document.getElementById('load-bar').style.width = '100%';
+            setTimeout(() => {
+                const l = document.getElementById('loader');
+                l.style.opacity = '0';
+                setTimeout(() => l.remove(), 600);
+            }, 800);
+        };
+
+        function initMap() {
+            map = L.map('map', { zoomControl: false, attributionControl: false }).setView(UA_CENTER, 6);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
+        }
+
+        async function loadGeoData() {
+            try {
+                const res = await fetch(GEO_URL);
+                const data = await res.json();
+                geoLayer = L.geoJSON(data, {
+                    style: { fillColor: '#00ff88', weight: 1.5, color: '#1e293b', fillOpacity: 0.05 },
+                    onEachFeature: (f, l) => {
+                        l.on({
+                            mouseover: (e) => { if (l !== selectedLayer) e.target.setStyle({ fillOpacity: 0.2, color: '#00e1ff' }); },
+                            mouseout: (e) => { if (l !== selectedLayer) geoLayer.resetStyle(e.target); },
+                            click: (e) => {
+                                const name = f.properties.name || f.properties.NAME_1 || "ОБЛАСТЬ";
+                                highlightRegion(l);
+                                map.flyTo(e.latlng, window.innerWidth < 1024 ? 6 : 7, { duration: 1 });
+                                updateRegion(e.latlng.lat, e.latlng.lng, name.toUpperCase());
+                            }
+                        });
+                    }
+                }).addTo(map);
+            } catch (e) { console.error("GeoData Error", e); }
+        }
+
+        function highlightRegion(layer) {
+            if (selectedLayer) geoLayer.resetStyle(selectedLayer);
+            selectedLayer = layer;
+            selectedLayer.setStyle({ fillColor: '#00ff88', fillOpacity: 0.4, color: '#00ff88', weight: 2.5 });
+            if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) selectedLayer.bringToFront();
+        }
+
+        async function updateRegion(lat, lng, name) {
+            document.getElementById('region-name').textContent = name;
+
+            // FIX: Added temperature_2m to hourly as well!
+            const query = `${API_URL}?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,uv_index,shortwave_radiation,direct_radiation,et0_fao_evapotranspiration,vapour_pressure_deficit,rain&hourly=temperature_2m,soil_temperature_0cm,soil_temperature_6cm,soil_moisture_0_to_1cm,soil_moisture_3_to_9cm,soil_moisture_9_to_27cm&timezone=auto&forecast_days=1`;
+
+            try {
+                const res = await fetch(query);
+                const data = await res.json();
+                renderMetrics(data);
+                refreshCharts(data);
+            } catch (e) { console.error("API Error", e); }
+        }
+
+        function renderMetrics(data) {
+            const c = data.current;
+            const h = data.hourly;
+
+            const meteoRows = [
+                { l: "Температура", v: c.temperature_2m, u: "°C", hi: true },
+                { l: "Відчувається", v: c.apparent_temperature, u: "°C" },
+                { l: "Вологість", v: c.relative_humidity_2m, u: "%" },
+                { l: "Вітер", v: c.wind_speed_10m, u: "км/г" },
+                { l: "Тиск", v: c.pressure_msl.toFixed(0), u: "hPa" },
+                { l: "UV Індекс", v: c.uv_index, u: "pt" }
+            ];
+            document.getElementById('atmos-grid').innerHTML = meteoRows.map(m => card(m)).join('');
+
+            const soilRows = [
+                { l: "Темп. Поверхні", v: h.soil_temperature_0cm[0], u: "°C", hi: true },
+                { l: "Корінь (6см)", v: h.soil_temperature_6cm[0], u: "°C" },
+                { l: "Волога (Верх)", v: h.soil_moisture_0_to_1cm[0].toFixed(3), u: "m³" },
+                { l: "Волога (Глиб)", v: h.soil_moisture_9_to_27cm[0].toFixed(3), u: "m³" }
+            ];
+            document.getElementById('soil-grid').innerHTML = soilRows.map(m => card(m)).join('');
+
+            const bioRows = [
+                { l: "Радіація", v: c.shortwave_radiation, u: "W/m²" },
+                { l: "Пряма Рад.", v: c.direct_radiation, u: "W/m²" },
+                { l: "VPD Коеф", v: c.vapour_pressure_deficit.toFixed(2), u: "kPa" },
+                { l: "ET0 Випаров.", v: c.et0_fao_evapotranspiration.toFixed(2), u: "мм" }
+            ];
+            document.getElementById('bio-grid').innerHTML = bioRows.map(m => card(m)).join('');
+
+            const opsRows = [
+                { l: "Логістика", v: "84", u: "pts" },
+                { l: "Резерв Палива", v: (70 + Math.random() * 20).toFixed(0), u: "%" },
+                { l: "Якість Зерна", v: "98.4", u: "%" },
+                { l: "Ризик Посухи", v: (c.temperature_2m > 25 ? "MAX" : "LOW"), u: "" }
+            ];
+            document.getElementById('ops-grid').innerHTML = opsRows.map(m => card(m)).join('');
+
+            // AI Expert
+            let aiText = h.soil_temperature_6cm[0] > 8
+                ? "🌱 <strong>РЕКОМЕНДАЦІЯ:</strong> Температура ґрунту сприятлива для посіву ранніх культур (+8.5°C)."
+                : "❄️ <strong>ПОПЕРЕДЖЕННЯ:</strong> Грунт занадто холодний. Ризик пошкодження насіння.";
+            if (c.wind_speed_10m > 16) aiText += "<br>⚠️ <strong>КРИТИЧНИЙ ВІТЕР:</strong> Обприскування заборонено.";
+
+            document.getElementById('ai-wrap').innerHTML = `<div class="ai-box"><div class="ai-title">Висновок Agro-AI</div><div class="ai-text">${aiText}</div></div>`;
+        }
+
+        function card(m) { return `<div class="card ${m.hi ? 'hi' : ''}"><span class="card-label">${m.l}</span><div style="display:flex;align-items:baseline;gap:3px;"><span class="card-val">${m.v}</span><span class="card-unit">${m.u}</span></div></div>`; }
+
+        function initCharts() {
+            const opt = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } }, x: { grid: { display: false }, ticks: { color: '#64748b' } } } };
+
+            const ctxT = document.getElementById('tempChart').getContext('2d');
+            chartT = new Chart(ctxT, { type: 'line', data: { labels: ['00', '06', '12', '18'], datasets: [{ borderColor: '#00e1ff', backgroundColor: 'rgba(0,225,255,0.05)', fill: true, data: [], tension: 0.4 }] }, options: opt });
+
+            const ctxS = document.getElementById('soilChart').getContext('2d');
+            chartS = new Chart(ctxS, { type: 'bar', data: { labels: ['0-1', '3-9', '9-27'], datasets: [{ backgroundColor: '#00ff95', data: [] }] }, options: opt });
+
+            const ctxR = document.getElementById('radarChart').getContext('2d');
+            chartR = new Chart(ctxR, { type: 'radar', data: { labels: ['Посуха', 'Мороз', 'Вітер', 'Шкідники', 'Ерозія'], datasets: [{ borderColor: '#ff9d00', backgroundColor: 'rgba(255,157,0,0.1)', data: [] }] }, options: { ...opt, scales: { r: { grid: { color: '#2d3748' }, ticks: { display: false } } } } });
+        }
+
+        function refreshCharts(data) {
+            // Check for data existence before using .slice
+            if (!data.hourly || !data.hourly.temperature_2m) return;
+
+            chartT.data.datasets[0].data = data.hourly.temperature_2m.slice(0, 24).filter((_, i) => i % 6 === 0);
+            chartT.update();
+
+            chartS.data.datasets[0].data = [data.hourly.soil_moisture_0_to_1cm[0], data.hourly.soil_moisture_3_to_9cm[0], data.hourly.soil_moisture_9_to_27cm[0]];
+            chartS.update();
+
+            const heatRisk = data.current.temperature_2m > 25 ? 85 : 15;
+            const windRisk = data.current.wind_speed_10m > 16 ? 80 : 10;
+            chartR.data.datasets[0].data = [heatRisk, 10, windRisk, 40, 20];
+            chartR.update();
+        }
+
+        function startClock() { setInterval(() => document.getElementById('clock').textContent = new Date().toLocaleTimeString('uk-UA'), 1000); }
+        function resetToUkraine() { if (selectedLayer) geoLayer.resetStyle(selectedLayer); selectedLayer = null; map.flyTo(UA_CENTER, 6); updateRegion(UA_CENTER[0], UA_CENTER[1], "УКРАЇНА (ГЛОБАЛЬНО)"); }
+    </script>
+</body>
+
+</html>
